@@ -3,6 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { 
+  faUsers, 
+  faBuilding, 
+  faChartLine, 
+  faFileAlt, 
+  faMap, 
+  faBell, 
+  faCog,
+  faClipboardList,
+} from '@fortawesome/free-solid-svg-icons';
 
 type Complaint = {
   _id: string;
@@ -108,52 +119,47 @@ export default function AdminPage() {
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
-      'Submitted': 'bg-yellow-600',
-      'Under Review': 'bg-blue-600',
-      'In Progress': 'bg-orange-600',
-      'Resolved': 'bg-green-600',
+      'Submitted': 'bg-yellow-500',
+      'Under Review': 'bg-blue-500',
+      'In Progress': 'bg-orange-500',
+      'Resolved': 'bg-green-500',
     };
-    return colors[status] || 'bg-gray-600';
+    return colors[status] || 'bg-gray-500';
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-white text-xl">Loading dashboard...</div>
       </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-900 px-6 py-10 text-white">
+    <main className="min-h-screen px-6 py-10">
       <div className="mx-auto max-w-7xl">
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
-            <h1 className="text-4xl font-bold">Admin Dashboard</h1>
-            <p className="mt-2 text-slate-400">
+            <h1 className="text-4xl font-bold text-white drop-shadow-lg">Admin Dashboard</h1>
+            <p className="mt-2 text-gray-300 drop-shadow-md">
               Manage city operations, complaints, and users
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link
               href="/admin/users"
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition flex items-center gap-2"
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition flex items-center gap-2 text-white shadow-lg"
             >
-              👥 Manage Users
+              <FontAwesomeIcon icon={faUsers} className="w-4 h-4" />
+              Manage Users
             </Link>
             <Link
               href="/admin/departments"
-              className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg transition flex items-center gap-2"
+              className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg transition flex items-center gap-2 text-white shadow-lg"
             >
-              🏛️ Departments
-            </Link>
-            {/* ✅ ADDED: Assets Link */}
-            <Link
-              href="/admin/assets"
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 rounded-lg transition flex items-center gap-2"
-            >
-              🏗️ Assets
+              <FontAwesomeIcon icon={faBuilding} className="w-4 h-4" />
+              Departments
             </Link>
           </div>
         </div>
@@ -161,26 +167,26 @@ export default function AdminPage() {
         {/* Stats Cards */}
         {stats && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            <div className="bg-slate-800 p-4 rounded-xl">
-              <p className="text-sm text-slate-400">Citizens</p>
-              <p className="text-2xl font-bold text-blue-400">
+            <div className="bg-black/40 backdrop-blur-md p-4 rounded-xl border border-white/10 shadow-lg">
+              <p className="text-sm text-gray-300">Citizens</p>
+              <p className="text-2xl font-bold text-white">
                 {stats.totalCitizens?.toLocaleString() || 0}
               </p>
             </div>
-            <div className="bg-slate-800 p-4 rounded-xl">
-              <p className="text-sm text-slate-400">Complaints</p>
+            <div className="bg-black/40 backdrop-blur-md p-4 rounded-xl border border-white/10 shadow-lg">
+              <p className="text-sm text-gray-300">Complaints</p>
               <p className="text-2xl font-bold text-yellow-400">
                 {stats.totalComplaints?.toLocaleString() || 0}
               </p>
             </div>
-            <div className="bg-slate-800 p-4 rounded-xl">
-              <p className="text-sm text-slate-400">Appointments</p>
-              <p className="text-2xl font-bold text-green-400">
+            <div className="bg-black/40 backdrop-blur-md p-4 rounded-xl border border-white/10 shadow-lg">
+              <p className="text-sm text-gray-300">Appointments</p>
+              <p className="text-2xl font-bold text-cyan-400">
                 {stats.totalAppointments?.toLocaleString() || 0}
               </p>
             </div>
-            <div className="bg-slate-800 p-4 rounded-xl">
-              <p className="text-sm text-slate-400">Payments</p>
+            <div className="bg-black/40 backdrop-blur-md p-4 rounded-xl border border-white/10 shadow-lg">
+              <p className="text-sm text-gray-300">Payments</p>
               <p className="text-2xl font-bold text-purple-400">
                 {stats.totalPayments?.toLocaleString() || 0}
               </p>
@@ -192,23 +198,25 @@ export default function AdminPage() {
         <div className="flex gap-2 mb-6">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`px-4 py-2 rounded-lg transition ${
+            className={`px-4 py-2 rounded-lg transition flex items-center gap-2 ${
               activeTab === 'overview'
-                ? 'bg-blue-600'
-                : 'bg-slate-700 hover:bg-slate-600'
+                ? 'bg-blue-600 text-white shadow-lg'
+                : 'bg-black/40 backdrop-blur-md text-white hover:bg-black/60 border border-white/10'
             }`}
           >
-            📊 Overview
+            <FontAwesomeIcon icon={faChartLine} className="w-4 h-4" />
+            Overview
           </button>
           <button
             onClick={() => setActiveTab('complaints')}
-            className={`px-4 py-2 rounded-lg transition ${
+            className={`px-4 py-2 rounded-lg transition flex items-center gap-2 ${
               activeTab === 'complaints'
-                ? 'bg-blue-600'
-                : 'bg-slate-700 hover:bg-slate-600'
+                ? 'bg-blue-600 text-white shadow-lg'
+                : 'bg-black/40 backdrop-blur-md text-white hover:bg-black/60 border border-white/10'
             }`}
           >
-            📋 Complaints ({complaints.length})
+            <FontAwesomeIcon icon={faClipboardList} className="w-4 h-4" />
+            Complaints ({complaints.length})
           </button>
         </div>
 
@@ -216,78 +224,84 @@ export default function AdminPage() {
         {activeTab === 'overview' ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Quick Actions */}
-            <div className="bg-slate-800 p-6 rounded-2xl">
-              <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
+            <div className="bg-black/40 backdrop-blur-md p-6 rounded-2xl border border-white/10 shadow-lg">
+              <h2 className="text-xl font-semibold text-white mb-4">Quick Actions</h2>
               <div className="space-y-3">
                 <Link
                   href="/admin/users"
-                  className="block w-full text-left px-4 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg transition"
+                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
                 >
-                  👥 Manage Users
+                  <FontAwesomeIcon icon={faUsers} className="w-5 h-5 text-blue-400" />
+                  Manage Users
                 </Link>
                 <Link
                   href="/admin/departments"
-                  className="block w-full text-left px-4 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg transition"
+                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
                 >
-                  🏛️ Manage Departments
+                  <FontAwesomeIcon icon={faBuilding} className="w-5 h-5 text-purple-400" />
+                  Manage Departments
                 </Link>
-                {/* ✅ ADDED: Assets Link */}
                 <Link
                   href="/admin/assets"
-                  className="block w-full text-left px-4 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg transition"
+                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
                 >
-                  🏗️ Manage Assets
+                  <FontAwesomeIcon icon={faCog} className="w-5 h-5 text-emerald-400" />
+                  Manage Assets
                 </Link>
                 <Link
                   href="/admin/analytics"
-                  className="block w-full text-left px-4 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg transition"
+                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
                 >
-                  📊 View Analytics
+                  <FontAwesomeIcon icon={faChartLine} className="w-5 h-5 text-blue-400" />
+                  View Analytics
                 </Link>
                 <Link
                   href="/admin/reports"
-                  className="block w-full text-left px-4 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg transition"
+                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
                 >
-                  📄 Generate Reports
+                  <FontAwesomeIcon icon={faFileAlt} className="w-5 h-5 text-orange-400" />
+                  Generate Reports
                 </Link>
                 <Link
                   href="/gis"
-                  className="block w-full text-left px-4 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg transition"
+                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
                 >
-                  🗺️ GIS Dashboard
+                  <FontAwesomeIcon icon={faMap} className="w-5 h-5 text-emerald-400" />
+                  GIS Dashboard
                 </Link>
                 <Link
                   href="/admin/emergency"
-                  className="block w-full text-left px-4 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg transition"
+                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
                 >
-                  🚨 Emergency Alerts
+                  <FontAwesomeIcon icon={faBell} className="w-5 h-5 text-red-400" />
+                  Emergency Alerts
                 </Link>
               </div>
             </div>
 
             {/* System Status */}
-            <div className="bg-slate-800 p-6 rounded-2xl">
-              <h2 className="text-xl font-semibold mb-4">System Status</h2>
+            <div className="bg-black/40 backdrop-blur-md p-6 rounded-2xl border border-white/10 shadow-lg">
+              <h2 className="text-xl font-semibold text-white mb-4">System Status</h2>
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Departments</span>
-                  <span className="text-green-400">7 Active</span>
+                  <span className="text-gray-300">Departments</span>
+                  <span className="text-green-400 font-semibold">7 Active</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Users</span>
-                  <span className="text-blue-400">
+                  <span className="text-gray-300">Users</span>
+                  <span className="text-blue-400 font-semibold">
                     {stats?.totalCitizens || 0} Registered
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Pending Complaints</span>
-                  <span className="text-yellow-400">
+                  <span className="text-gray-300">Pending Complaints</span>
+                  <span className="text-yellow-400 font-semibold">
                     {complaints.filter(c => c.status !== 'Resolved').length}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-400">System Health</span>
-                  <span className="text-green-400">✅ Operational</span>
+                  <span className="text-gray-300">System Health</span>
+                  <span className="text-green-400 font-semibold">✅ Operational</span>
                 </div>
               </div>
             </div>
@@ -296,37 +310,37 @@ export default function AdminPage() {
           // Complaints List
           <div className="space-y-4">
             {complaints.length === 0 ? (
-              <p className="text-slate-400">No complaints found.</p>
+              <p className="text-gray-300">No complaints found.</p>
             ) : (
               complaints.map((complaint) => (
                 <div
                   key={complaint._id}
-                  className="rounded-xl bg-slate-800 p-6"
+                  className="bg-black/40 backdrop-blur-md p-6 rounded-xl border border-white/10 shadow-lg"
                 >
                   <div className="flex flex-col justify-between gap-4 md:flex-row">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <span className={`px-2 py-1 rounded text-xs ${getStatusColor(complaint.status)}`}>
+                        <span className={`px-2 py-1 rounded text-xs text-white ${getStatusColor(complaint.status)}`}>
                           {complaint.status}
                         </span>
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-gray-400">
                           ID: {complaint._id.slice(-8)}
                         </span>
                       </div>
 
-                      <h2 className="text-xl font-semibold">
+                      <h2 className="text-xl font-semibold text-white">
                         {complaint.category}
                       </h2>
 
-                      <p className="mt-2 text-slate-300">
+                      <p className="mt-2 text-gray-300">
                         {complaint.description}
                       </p>
 
-                      <p className="mt-2 text-sm text-slate-400">
+                      <p className="mt-2 text-sm text-gray-400">
                         📍 {complaint.location}
                       </p>
 
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="mt-1 text-sm text-gray-500">
                         Submitted: {new Date(complaint.createdAt).toLocaleDateString()}
                       </p>
                     </div>
@@ -337,7 +351,7 @@ export default function AdminPage() {
                         onChange={(event) =>
                           updateStatus(complaint._id, event.target.value)
                         }
-                        className="rounded-lg border border-slate-600 bg-slate-700 px-4 py-2 text-sm text-white outline-none focus:border-blue-500"
+                        className="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-sm text-white outline-none focus:border-blue-500"
                       >
                         <option value="Submitted">Submitted</option>
                         <option value="Under Review">Under Review</option>

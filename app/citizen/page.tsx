@@ -2,6 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { 
+  faFileAlt, 
+  faClipboardList, 
+  faCalendarAlt, 
+  faCreditCard, 
+  faUser, 
+  faHands,
+} from '@fortawesome/free-solid-svg-icons';
 
 type Complaint = {
   _id: string;
@@ -43,27 +52,31 @@ const services = [
     description: "Report civic issues such as roads, lights, water, and waste with live location support.",
     action: "Submit Complaint",
     href: "/citizen/complaints",
+    icon: faFileAlt,
     accent: "bg-blue-600 hover:bg-blue-700",
   },
   {
     title: "My Complaints",
     description: "Track the progress of your submitted complaints and view their current status.",
     action: "View My Complaints",
-    href: "/citizen/my-complaints",
+    href: "/citizen/complaints",
+    icon: faClipboardList,
     accent: "bg-emerald-600 hover:bg-emerald-700",
   },
   {
-  title: "Service Requests",
-  description: "Request municipal services, repairs, and public support in a few clicks.",
-  action: "Open Service Requests",
-  href: "/citizen/service-requests", 
-  accent: "bg-violet-600 hover:bg-violet-700",
-},
+    title: "Service Requests",
+    description: "Request municipal services, repairs, and public support in a few clicks.",
+    action: "Open Service Requests",
+    href: "/citizen/service-requests",
+    icon: faHands,
+    accent: "bg-violet-600 hover:bg-violet-700",
+  },
   {
     title: "Online Payments",
     description: "Preview and manage digital payments for civic services and appointment fees.",
     action: "View Payments",
     href: "/citizen/payments",
+    icon: faCreditCard,
     accent: "bg-rose-600 hover:bg-rose-700",
   },
   {
@@ -71,6 +84,7 @@ const services = [
     description: "Book appointments with departments and service centers without visiting in person.",
     action: "Book Appointment",
     href: "/citizen/appointments",
+    icon: faCalendarAlt,
     accent: "bg-cyan-600 hover:bg-cyan-700",
   },
 ];
@@ -107,28 +121,24 @@ export default function CitizenDashboard() {
     try {
       const token = localStorage.getItem("token");
       
-      // Fetch complaints
       const complaintsRes = await fetch(`/api/complaints/user/${userId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const complaintsData = await complaintsRes.json();
       setComplaints(complaintsData || []);
 
-      // Fetch appointments
       const appointmentsRes = await fetch(`/api/appointments/user/${userId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const appointmentsData = await appointmentsRes.json();
       setAppointments(appointmentsData || []);
 
-      // Fetch payments
       const paymentsRes = await fetch(`/api/payments/user/${userId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const paymentsData = await paymentsRes.json();
       setPayments(paymentsData || []);
 
-      // Calculate stats
       const pending = complaintsData.filter((c: Complaint) => c.status !== 'Resolved').length;
       const resolved = complaintsData.filter((c: Complaint) => c.status === 'Resolved').length;
       
@@ -148,67 +158,79 @@ export default function CitizenDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-white text-xl">Loading dashboard...</div>
       </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-900 px-6 py-10 text-white">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+    <main className="min-h-screen px-6 py-10">
+      <div className="mx-auto max-w-7xl">
+        {/* Welcome Section */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.3em] text-blue-400">Citizen Portal</p>
-            <h1 className="mt-2 text-3xl font-bold">
-              Welcome, {user?.name || 'Citizen'}! 👋
+            <h1 className="mt-2 text-3xl font-bold text-white drop-shadow-lg">
+              Welcome, {user?.name || 'Citizen'}!
             </h1>
-            <p className="text-slate-400">Your digital gateway to city services in Lahore</p>
+            <p className="text-gray-300 drop-shadow-md">Your digital gateway to city services in Lahore</p>
           </div>
-          <div className="flex items-center gap-2 bg-slate-800 px-4 py-2 rounded-lg">
-            <span className="text-sm text-slate-400">Role:</span>
+          <div className="flex items-center gap-2 bg-black/40 backdrop-blur-md px-4 py-2 rounded-lg border border-white/10 shadow-lg">
+            <FontAwesomeIcon icon={faUser} className="w-4 h-4 text-gray-400" />
+            <span className="text-sm text-gray-300">Role:</span>
             <span className="text-sm font-semibold text-blue-400 capitalize">{user?.role || 'Citizen'}</span>
           </div>
         </div>
 
-        {/* Stats Cards - Only NEW part */}
+        {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-10">
-          <div className="bg-slate-800 p-4 rounded-xl">
-            <p className="text-sm text-slate-400">Total Complaints</p>
+          <div className="bg-black/40 backdrop-blur-md p-4 rounded-xl border border-white/10 shadow-lg">
+            <p className="text-sm text-gray-300">Total Complaints</p>
             <p className="text-2xl font-bold text-blue-400">{stats.totalComplaints}</p>
           </div>
-          <div className="bg-slate-800 p-4 rounded-xl">
-            <p className="text-sm text-slate-400">Pending</p>
+          <div className="bg-black/40 backdrop-blur-md p-4 rounded-xl border border-white/10 shadow-lg">
+            <p className="text-sm text-gray-300">Pending</p>
             <p className="text-2xl font-bold text-yellow-400">{stats.pendingComplaints}</p>
           </div>
-          <div className="bg-slate-800 p-4 rounded-xl">
-            <p className="text-sm text-slate-400">Resolved</p>
-            <p className="text-2xl font-bold text-green-400">{stats.resolvedComplaints}</p>
+          <div className="bg-black/40 backdrop-blur-md p-4 rounded-xl border border-white/10 shadow-lg">
+            <p className="text-sm text-gray-300">Resolved</p>
+            <p className="text-2xl font-bold text-emerald-400">{stats.resolvedComplaints}</p>
           </div>
-          <div className="bg-slate-800 p-4 rounded-xl">
-            <p className="text-sm text-slate-400">Appointments</p>
+          <div className="bg-black/40 backdrop-blur-md p-4 rounded-xl border border-white/10 shadow-lg">
+            <p className="text-sm text-gray-300">Appointments</p>
             <p className="text-2xl font-bold text-cyan-400">{stats.totalAppointments}</p>
           </div>
-          <div className="bg-slate-800 p-4 rounded-xl">
-            <p className="text-sm text-slate-400">Payments</p>
+          <div className="bg-black/40 backdrop-blur-md p-4 rounded-xl border border-white/10 shadow-lg">
+            <p className="text-sm text-gray-300">Payments</p>
             <p className="text-2xl font-bold text-purple-400">{stats.totalPayments}</p>
           </div>
         </div>
 
-        {/* Original Services Grid - UNCHANGED */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {/* Services Grid */}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service) => (
-            <div key={service.title} className="rounded-2xl bg-slate-800 p-8 shadow-lg">
-              <h2 className="text-2xl font-semibold">{service.title}</h2>
-              <p className="mt-3 text-slate-400">{service.description}</p>
+            <div key={service.title} className="bg-black/40 backdrop-blur-md p-6 rounded-2xl border border-white/10 shadow-lg hover:shadow-xl transition-shadow">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-full bg-blue-600/30 flex items-center justify-center text-blue-400">
+                  <FontAwesomeIcon icon={service.icon} className="w-5 h-5" />
+                </div>
+                <h2 className="text-xl font-semibold text-white">{service.title}</h2>
+              </div>
+              <p className="text-sm text-gray-300">{service.description}</p>
               <button
                 onClick={() => router.push(service.href)}
-                className={`mt-6 rounded-lg px-6 py-3 font-semibold transition ${service.accent}`}
+                className={`mt-4 w-full rounded-lg px-4 py-2 font-semibold transition text-white ${service.accent}`}
               >
                 {service.action}
               </button>
             </div>
           ))}
+        </div>
+
+        {/* Lahore Footer */}
+        <div className="mt-8 text-center text-sm text-gray-400 border-t border-gray-700/50 pt-6">
+          🇵🇰 Lahore Smart City Platform - Serving the citizens of Lahore
         </div>
       </div>
     </main>
