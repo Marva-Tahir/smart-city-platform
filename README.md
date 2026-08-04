@@ -1,66 +1,80 @@
-# 🏙️ Lahore Smart City Operations Platform
+# Lahore Smart City Platform
 
-A full-stack smart city platform built with Next.js, TypeScript, Express, and MongoDB. The application provides a comprehensive solution for citizen services, complaint management, department coordination, asset tracking, emergency response, and city operations analytics.
+![Status](https://img.shields.io/badge/status-complete-brightgreen)
+![Next.js](https://img.shields.io/badge/Next.js-16-black)
+![Node.js](https://img.shields.io/badge/Node.js-24-green)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
-## 📋 Overview
+## Overview
 
-The **Lahore Smart City Platform** is designed to streamline city operations for the metropolitan city of Lahore, Pakistan. It enables government departments to manage public services, citizen requests, assets, emergencies, and city analytics through a unified full-stack application.
+The **Lahore Smart City Platform** is a comprehensive digital governance solution designed to streamline city operations, citizen services, and department coordination for the metropolitan city of Lahore, Pakistan. This enterprise-grade platform enables government departments to manage public services, citizen requests, assets, emergencies, and city analytics through a unified full-stack application.
 
-### Core Modules
+---
 
-- **Citizen Portal**: Registration, complaint submission, service requests, appointment booking, and online payments
-- **Admin Dashboard**: Complaint review, user management, department coordination, and status updates
-- **GIS Dashboard**: Interactive map visualization of complaints and assets
-- **Analytics Dashboard**: SLA compliance, department performance, citizen satisfaction, and asset health
-- **Emergency Alerts**: Real-time emergency notifications and resolution tracking
-- **Asset Management**: Track city assets (roads, lights, parks, vehicles, water pipelines)
-- **Reports Generation**: Export data in CSV, JSON, and PDF formats
-- **Department Workflows**: Centralized handling of public service issues
+## Problem Statement
 
-## 🛠️ Tech Stack
+Lahore, with its 13+ million citizens, faces challenges in:
+- Departmental Silos: 45+ government departments working in isolation
+- Slow Complaint Resolution: 500+ daily complaints with manual processes
+- No Centralized Dashboard: Lack of real-time visibility into city operations
+- Poor Emergency Coordination: Delayed response to emergencies
+- Manual Reporting: Inefficient data collection and analysis
+
+---
+
+## Solution
+
+The Lahore Smart City Platform provides:
+
+- Centralized Dashboard - Real-time city operations overview
+- Citizen Portal - Submit complaints, book appointments, make payments
+- Department Management - Track and manage all city departments
+- GIS Dashboard - Visualize complaints and assets on interactive maps
+- Analytics Dashboard - Performance metrics, SLA tracking, citizen satisfaction
+- Emergency Alerts - Real-time emergency notifications
+- Asset Management - Track city assets and health status
+- Reports Generation - Export data in CSV, JSON, and PDF formats
+- SLA Compliance - Track complaint resolution against SLAs
+
+---
+
+## Tech Stack
 
 ### Frontend
-- **Next.js 16** - React framework with App Router
-- **TypeScript** - Type-safe code
-- **Tailwind CSS** - Styling and responsive UI
-- **Leaflet** - Interactive maps for GIS Dashboard
-- **Chart.js** - Data visualization and analytics charts
-- **jsPDF** - PDF report generation
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| Next.js | 16.2.10 | React framework |
+| TypeScript | Latest | Type-safe code |
+| Tailwind CSS | Latest | Styling and UI |
+| Leaflet | 1.9.4 | Interactive maps |
+| Chart.js | Latest | Data visualization |
+| jsPDF | Latest | PDF generation |
 
 ### Backend
-- **Node.js 24** - Runtime environment
-- **Express.js** - API framework
-- **MongoDB Atlas** - NoSQL database
-- **JWT** - Authentication and authorization
-- **bcrypt** - Password hashing
-- **Nodemailer** - Email service for notifications
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| Node.js | 24.x | Runtime environment |
+| Express.js | Latest | API framework |
+| MongoDB Atlas | Latest | Database |
+| JWT | Latest | Authentication |
+| bcrypt | Latest | Password hashing |
+| Nodemailer | Latest | Email service |
 
-## 📊 Database Schema
+---
+
+## Database Schema
 
 ### Collections
 
 | Collection | Purpose |
 |------------|---------|
-| `users` | Citizen and admin accounts with roles |
-| `complaints` | Citizen complaints with SLA tracking |
-| `appointments` | Service appointments |
-| `payments` | Payment transactions |
-| `emergencyalerts` | Emergency notifications |
-| `assets` | City asset management |
-| `servicerequests` | Service requests |
+| users | Citizen and admin accounts |
+| complaints | Citizen complaints with SLA tracking |
+| appointments | Service appointments |
+| payments | Payment transactions |
+| emergencyalerts | Emergency notifications |
+| assets | City asset management |
+| servicerequests | Service requests |
 
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 24.x or higher
-- MongoDB Atlas account
-- Git
-
-### Installation
-
-#### 1. Clone the Repository
-
-```bash
-git clone https://github.com/yourusername/smart-city-platform.git
-cd smart-city-platform
+### Key Relationships
