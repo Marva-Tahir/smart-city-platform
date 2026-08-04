@@ -59,7 +59,7 @@ const services = [
     title: "My Complaints",
     description: "Track the progress of your submitted complaints and view their current status.",
     action: "View My Complaints",
-    href: "/citizen/complaints",
+    href: "/citizen/my-complaints",  // ✅ FIXED: Now points to history page
     icon: faClipboardList,
     accent: "bg-emerald-600 hover:bg-emerald-700",
   },

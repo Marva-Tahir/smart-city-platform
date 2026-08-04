@@ -134,7 +134,6 @@ export default function LoginPage() {
               <FontAwesomeIcon icon={faArrowRight} className="w-4 h-4" />
             </button>
 
-            {/* Message */}
             {message && (
               <p
                 className={`text-center text-sm ${
@@ -148,7 +147,6 @@ export default function LoginPage() {
             )}
           </form>
 
-          {/* Divider */}
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-700"></div>
@@ -158,7 +156,6 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Register Link */}
           <div className="text-center">
             <p className="text-gray-400">
               Don't have an account?{" "}
@@ -173,7 +170,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Footer */}
         <p className="text-center text-sm text-gray-500 mt-6">
           🇵🇰 Lahore Smart City Platform
         </p>

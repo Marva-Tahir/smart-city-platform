@@ -13,6 +13,10 @@ import {
   faBell, 
   faCog,
   faClipboardList,
+  faCalendarAlt,
+  faBolt,
+  faChevronDown,
+  faChevronUp
 } from '@fortawesome/free-solid-svg-icons';
 
 type Complaint = {
@@ -38,6 +42,7 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<Stats | null>(null);
   const [activeTab, setActiveTab] = useState<'complaints' | 'overview'>('overview');
+  const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -126,6 +131,17 @@ export default function AdminPage() {
     };
     return colors[status] || 'bg-gray-500';
   };
+
+  const quickActions = [
+    { href: "/admin/users", icon: faUsers, label: "Manage Users", color: "text-blue-400" },
+    { href: "/admin/departments", icon: faBuilding, label: "Manage Departments", color: "text-purple-400" },
+    { href: "/admin/appointments", icon: faCalendarAlt, label: "View Appointments", color: "text-cyan-400" },
+    { href: "/admin/assets", icon: faCog, label: "Manage Assets", color: "text-emerald-400" },
+    { href: "/admin/analytics", icon: faChartLine, label: "View Analytics", color: "text-blue-400" },
+    { href: "/admin/reports", icon: faFileAlt, label: "Generate Reports", color: "text-orange-400" },
+    { href: "/gis", icon: faMap, label: "GIS Dashboard", color: "text-emerald-400" },
+    { href: "/admin/emergency", icon: faBell, label: "Emergency Alerts", color: "text-red-400" },
+  ];
 
   if (loading) {
     return (
@@ -223,60 +239,41 @@ export default function AdminPage() {
         {/* Content */}
         {activeTab === 'overview' ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Quick Actions */}
+            {/* Quick Actions Dropdown */}
             <div className="bg-black/40 backdrop-blur-md p-6 rounded-2xl border border-white/10 shadow-lg">
               <h2 className="text-xl font-semibold text-white mb-4">Quick Actions</h2>
-              <div className="space-y-3">
-                <Link
-                  href="/admin/users"
-                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
-                >
-                  <FontAwesomeIcon icon={faUsers} className="w-5 h-5 text-blue-400" />
-                  Manage Users
-                </Link>
-                <Link
-                  href="/admin/departments"
-                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
-                >
-                  <FontAwesomeIcon icon={faBuilding} className="w-5 h-5 text-purple-400" />
-                  Manage Departments
-                </Link>
-                <Link
-                  href="/admin/assets"
-                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
-                >
-                  <FontAwesomeIcon icon={faCog} className="w-5 h-5 text-emerald-400" />
-                  Manage Assets
-                </Link>
-                <Link
-                  href="/admin/analytics"
-                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
-                >
-                  <FontAwesomeIcon icon={faChartLine} className="w-5 h-5 text-blue-400" />
-                  View Analytics
-                </Link>
-                <Link
-                  href="/admin/reports"
-                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
-                >
-                  <FontAwesomeIcon icon={faFileAlt} className="w-5 h-5 text-orange-400" />
-                  Generate Reports
-                </Link>
-                <Link
-                  href="/gis"
-                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
-                >
-                  <FontAwesomeIcon icon={faMap} className="w-5 h-5 text-emerald-400" />
-                  GIS Dashboard
-                </Link>
-                <Link
-                  href="/admin/emergency"
-                  className="block w-full text-left px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
-                >
-                  <FontAwesomeIcon icon={faBell} className="w-5 h-5 text-red-400" />
-                  Emergency Alerts
-                </Link>
-              </div>
+              
+              {/* Dropdown Button */}
+              <button
+                onClick={() => setIsQuickActionsOpen(!isQuickActionsOpen)}
+                className="w-full flex items-center justify-between px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg transition text-white"
+              >
+                <span className="flex items-center gap-2">
+                  <FontAwesomeIcon icon={faBolt} className="w-5 h-5 text-yellow-400" />
+                  Quick Actions Menu
+                </span>
+                <FontAwesomeIcon 
+                  icon={isQuickActionsOpen ? faChevronUp : faChevronDown} 
+                  className="w-4 h-4 text-gray-400"
+                />
+              </button>
+
+              {/* Dropdown Menu */}
+              {isQuickActionsOpen && (
+                <div className="mt-3 space-y-2 animate-fadeIn">
+                  {quickActions.map((action) => (
+                    <Link
+                      key={action.href}
+                      href={action.href}
+                      onClick={() => setIsQuickActionsOpen(false)}
+                      className="block w-full text-left px-4 py-3 bg-white/5 hover:bg-white/20 rounded-lg transition flex items-center gap-3 text-white"
+                    >
+                      <FontAwesomeIcon icon={action.icon} className={`w-5 h-5 ${action.color}`} />
+                      {action.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* System Status */}

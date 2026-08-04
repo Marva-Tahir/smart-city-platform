@@ -369,7 +369,7 @@ app.get("/api/departments/:slug", authenticate, async (req, res) => {
 
 // Create complaint with SLA tracking
 app.post("/api/complaints", async (req, res) => {
-  const { category, description, location, user, priority } = req.body;
+  const { category, description, location, user, priority, coordinates } = req.body;
 
   if (!category || !description || !location || !user) {
     return res.status(400).json({ message: "Category, description, location, and user are required." });
@@ -377,7 +377,6 @@ app.post("/api/complaints", async (req, res) => {
 
   try {
     if (isMongoConnected) {
-      // Set SLA based on priority
       const slaHours = priority === 'Emergency' ? 4 :
                        priority === 'High' ? 12 :
                        priority === 'Medium' ? 24 : 48;
@@ -392,6 +391,7 @@ app.post("/api/complaints", async (req, res) => {
         sla: {
           targetResolutionHours: slaHours,
         },
+        coordinates: coordinates || {}, // ✅ Store coordinates
       });
 
       return res.status(201).json({
@@ -399,27 +399,9 @@ app.post("/api/complaints", async (req, res) => {
         complaint,
       });
     }
-
-    const complaint = {
-      _id: `complaint_${Date.now()}`,
-      category,
-      description,
-      location,
-      user,
-      priority: priority || 'Medium',
-      status: "Submitted",
-      createdAt: new Date().toISOString(),
-    };
-
-    inMemoryComplaints.push(complaint);
-
-    return res.status(201).json({
-      message: "Complaint submitted successfully!",
-      complaint,
-    });
+    // ... rest of code
   } catch (error) {
-    console.error("Create complaint error:", error);
-    return res.status(500).json({ message: "Failed to submit complaint." });
+    // ... error handling
   }
 });
 
@@ -1181,6 +1163,21 @@ app.patch("/api/emergency/alerts/:id/resolve", authenticate, authorize('admin', 
   }
 });
 
+// Admin appointments
+app.get("/api/admin/appointments", authenticate, authorize('admin'), async (req, res) => {
+  try {
+    if (!isMongoConnected) {
+      return res.json([]);
+    }
+
+    const appointments = await Appointment.find().sort({ createdAt: -1 });
+    res.json(appointments);
+  } catch (error) {
+    console.error('Fetch appointments error:', error);
+    res.status(500).json({ message: 'Failed to fetch appointments' });
+  }
+});
+
 // ==================== REPORT ROUTES ====================
 
 app.get("/api/admin/reports/:type", authenticate, authorize('admin'), async (req, res) => {
@@ -1582,6 +1579,24 @@ app.get("/api/admin/assets/health-summary", authenticate, authorize('admin'), as
   } catch (error) {
     console.error("Asset health summary error:", error);
     res.status(500).json({ message: "Failed to fetch asset health" });
+  }
+});
+
+// Admin appointments
+app.get("/api/admin/appointments", authenticate, authorize('admin'), async (req, res) => {
+  try {
+    console.log('📡 Admin appointments request received');
+
+    if (!isMongoConnected) {
+      return res.json([]);
+    }
+
+    const appointments = await Appointment.find().sort({ createdAt: -1 });
+    console.log(`📊 Found ${appointments.length} appointments`);
+    res.json(appointments);
+  } catch (error) {
+    console.error('Fetch appointments error:', error);
+    res.status(500).json({ message: 'Failed to fetch appointments' });
   }
 });
 // ---------- START SERVER ----------

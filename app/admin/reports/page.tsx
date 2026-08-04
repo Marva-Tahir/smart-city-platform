@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowLeft, faFileAlt, faDownload, faSpinner } from '@fortawesome/free-solid-svg-icons';
 
 type ReportType = {
   id: string;
@@ -123,7 +125,7 @@ export default function ReportsPage() {
       
       // Header
       doc.setFontSize(18);
-      doc.text('📊 Lahore Smart City Report', pageWidth / 2, 15, { align: 'center' });
+      doc.text('Lahore Smart City Report', pageWidth / 2, 15, { align: 'center' });
       
       doc.setFontSize(10);
       doc.text(`Report Type: ${selectedReport.toUpperCase()}`, 14, 25);
@@ -131,13 +133,13 @@ export default function ReportsPage() {
       doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 35);
       doc.text(`Total Records: ${data.data.length}`, 14, 40);
       
-      // Table
+      // Table using autoTable (FIXED)
       const headers = data.columns.map((col: string) => col.toUpperCase());
       const rows = data.data.map((row: any) => 
         data.columns.map((col: string) => row[col] || '-')
       );
 
-      (doc as any).autoTable({
+      autoTable(doc, {
         startY: 45,
         head: [headers],
         body: rows,
@@ -239,6 +241,14 @@ export default function ReportsPage() {
     return colors[status] || 'bg-gray-600';
   };
 
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-white text-xl">Loading...</div>
+      </div>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-slate-900 px-6 py-10 text-white">
       <div className="mx-auto max-w-7xl">
@@ -251,9 +261,10 @@ export default function ReportsPage() {
           </div>
           <Link
             href="/admin"
-            className="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition"
+            className="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition flex items-center gap-2"
           >
-            ← Back to Dashboard
+            <FontAwesomeIcon icon={faArrowLeft} className="w-4 h-4" />
+            Back to Dashboard
           </Link>
         </div>
 
@@ -348,9 +359,19 @@ export default function ReportsPage() {
             <button
               onClick={generateReport}
               disabled={generating}
-              className="px-6 py-3 bg-green-600 hover:bg-green-700 rounded-lg font-semibold transition disabled:opacity-50"
+              className="px-6 py-3 bg-green-600 hover:bg-green-700 rounded-lg font-semibold transition disabled:opacity-50 flex items-center gap-2"
             >
-              {generating ? '⏳ Generating...' : '📥 Generate & Download Report'}
+              {generating ? (
+                <>
+                  <FontAwesomeIcon icon={faSpinner} className="w-4 h-4 animate-spin" />
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <FontAwesomeIcon icon={faDownload} className="w-4 h-4" />
+                  Generate & Download Report
+                </>
+              )}
             </button>
           </div>
         </div>

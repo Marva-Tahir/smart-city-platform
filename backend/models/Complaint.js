@@ -13,6 +13,14 @@ const complaintSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  // ✅ Add coordinates field
+  coordinates: {
+    lat: Number,
+    lng: Number,
+  },
+  placeName: {
+    type: String,
+  },
   user: {
     type: String,
     required: true,
@@ -27,11 +35,10 @@ const complaintSchema = new mongoose.Schema({
     enum: ['Low', 'Medium', 'High', 'Emergency'],
     default: 'Medium',
   },
-  // ✅ SLA Tracking Fields
   sla: {
     targetResolutionHours: {
       type: Number,
-      default: 48, // Default SLA: 48 hours
+      default: 48,
     },
     resolvedAt: {
       type: Date,
@@ -41,10 +48,9 @@ const complaintSchema = new mongoose.Schema({
       default: false,
     },
     resolutionTime: {
-      type: Number, // in hours
+      type: Number,
     },
   },
-  // ✅ Rating Fields
   rating: {
     score: {
       type: Number,
@@ -58,7 +64,6 @@ const complaintSchema = new mongoose.Schema({
       type: Date,
     },
   },
-  // ✅ Email Follow-up Tracking Fields
   emailFollowUp: {
     sent: {
       type: Boolean,
@@ -84,15 +89,6 @@ const complaintSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
-});
-
-// Virtual: Check if SLA was breached
-complaintSchema.virtual('isSlaBreached').get(function() {
-  if (this.status === 'Resolved' && this.sla.resolvedAt) {
-    const resolutionHours = (this.sla.resolvedAt - this.createdAt) / (1000 * 60 * 60);
-    return resolutionHours > this.sla.targetResolutionHours;
-  }
-  return false;
 });
 
 module.exports = mongoose.model('Complaint', complaintSchema);

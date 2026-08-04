@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 
+// ✅ Import CSS directly (it's safe)
+import "leaflet/dist/leaflet.css";
+
 // Dynamically import map components (no SSR)
 const MapContainer = dynamic(
   () => import("react-leaflet").then((mod) => mod.MapContainer),
@@ -23,8 +26,11 @@ const Popup = dynamic(
   { ssr: false }
 );
 
-// Import Leaflet CSS and fix icons inside useEffect
-import "leaflet/dist/leaflet.css";
+// ✅ Import Leaflet only on client side (without CSS)
+let L: any = null;
+if (typeof window !== 'undefined') {
+  L = require('leaflet');
+}
 
 type Complaint = {
   _id: string;
@@ -54,19 +60,42 @@ const DEPARTMENTS: Department[] = [
 
 const STATUSES = ['All', 'Submitted', 'Under Review', 'In Progress', 'Resolved'];
 
+// Lahore center coordinates
+const LAHORE_CENTER: [number, number] = [31.5204, 74.3587];
+
 // Helper to get coordinates from location string
 function getCoordinates(location: string): [number, number] | null {
+  if (!location) return null;
+
   // Try to parse "lat, lng" format
   const parts = location.split(',').map(s => parseFloat(s.trim()));
   if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
     return [parts[0], parts[1]];
   }
-  // Try to find lat/lng in the string
-  const match = location.match(/lat:\s*([\d.-]+).*lng:\s*([\d.-]+)/i);
-  if (match) {
-    return [parseFloat(match[1]), parseFloat(match[2])];
+  
+  // Try to find lat/lng in "Pinned at 33.6177, 73.0145" format
+  const pinnedMatch = location.match(/Pinned at ([\d.-]+),\s*([\d.-]+)/i);
+  if (pinnedMatch) {
+    return [parseFloat(pinnedMatch[1]), parseFloat(pinnedMatch[2])];
   }
-  // Default to Lahore city center if no coordinates found
+  
+  // Try to find lat/lng in "lat: 33.6177, lng: 73.0145" format
+  const latLngMatch = location.match(/lat:\s*([\d.-]+).*lng:\s*([\d.-]+)/i);
+  if (latLngMatch) {
+    return [parseFloat(latLngMatch[1]), parseFloat(latLngMatch[2])];
+  }
+  
+  // ✅ NEW: Try to extract numbers from the location string
+  const numbers = location.match(/[\d.-]+/g);
+  if (numbers && numbers.length >= 2) {
+    const lat = parseFloat(numbers[0]);
+    const lng = parseFloat(numbers[1]);
+    if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+      return [lat, lng];
+    }
+  }
+  
+  // If no coordinates found, return null
   return null;
 }
 
@@ -84,9 +113,8 @@ export default function GISPage() {
     setIsMounted(true);
     
     // Fix for Leaflet default markers - run only on client side
-    const fixLeafletIcons = async () => {
+    if (typeof window !== 'undefined' && L) {
       try {
-        const L = await import('leaflet');
         delete (L.Icon.Default.prototype as any)._getIconUrl;
         L.Icon.Default.mergeOptions({
           iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
@@ -97,9 +125,7 @@ export default function GISPage() {
       } catch (error) {
         console.error('Failed to load Leaflet:', error);
       }
-    };
-    
-    fixLeafletIcons();
+    }
   }, []);
 
   useEffect(() => {
@@ -107,11 +133,6 @@ export default function GISPage() {
     if (!storedUser) {
       router.push("/login");
       return;
-    }
-
-    const user = JSON.parse(storedUser);
-    if (user.role !== "admin" && user.role !== "department_head" && user.role !== "emergency_operator") {
-      // Allow multiple roles to view the map
     }
 
     fetchComplaints();
@@ -135,6 +156,7 @@ export default function GISPage() {
       }
 
       const data = await response.json();
+      console.log("📊 Complaints fetched:", data.length);
       setComplaints(data);
     } catch (error) {
       console.error("Error fetching complaints:", error);
@@ -154,6 +176,7 @@ export default function GISPage() {
       filtered = filtered.filter(c => c.status === selectedStatus);
     }
 
+    console.log("🔍 Filtered complaints:", filtered.length);
     setFilteredComplaints(filtered);
   }
 
@@ -185,13 +208,10 @@ export default function GISPage() {
     );
   }
 
-  // ✅ UPDATED: Lahore city center coordinates
-  const defaultCenter: [number, number] = [31.5204, 74.3587];
-
   return (
     <main className="min-h-screen bg-slate-900 px-6 py-10 text-white">
       <div className="mx-auto max-w-7xl">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
           <div>
             <h1 className="text-3xl font-bold">🗺️ GIS Dashboard - Lahore</h1>
             <p className="text-slate-400 mt-1">
@@ -250,11 +270,11 @@ export default function GISPage() {
           </div>
         </div>
 
-        {/* Map */}
-        <div className="bg-slate-800 rounded-2xl overflow-hidden h-[600px] relative">
+        {/* Map - Reduced height */}
+        <div className="bg-slate-800 rounded-2xl overflow-hidden h-[400px] relative border border-slate-700">
           {isMounted && leafletLoaded && (
             <MapContainer
-              center={defaultCenter}
+              center={LAHORE_CENTER}
               zoom={13}
               style={{ height: "100%", width: "100%" }}
             >
